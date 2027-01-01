@@ -1,4 +1,4 @@
-# Prompt v1 (Nível Básico)
+
 
 ```text
 Contexto:

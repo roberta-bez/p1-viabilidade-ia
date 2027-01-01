@@ -116,7 +116,7 @@ Copie o arquivo `.env.example` para `.env` e configure sua chave da API:
 
 ```ini
 GEMINI_API_KEY=sua_chave_aqui
-GEMINI_MODEL=gemini-2.0-flash
+GEMINI_MODEL=gemini-3.5-flash-lite
 ```
 
 Você pode utilizar outro modelo Gemini disponível, conforme a compatibilidade da API.
@@ -140,6 +140,16 @@ prompts/prompt_classificacao_v1.md
 ```
 
 Em seguida, substitui o marcador da mensagem pelo conteúdo digitado, envia a solicitação ao modelo Gemini e exibe a resposta gerada.
+
+### 8. Testes do Nível Intermediário
+
+Com o ambiente virtual ativado e o `.env` preenchido, execute na pasta principal do projeto:
+
+```
+python rodar_testes.py
+```
+
+O script roda os 9 casos fictícios de `testes/casos_intermediario.json` nas três versões do prompt (v1, v2 e v3) e salva as respostas em `testes/respostas_<data>_<hora>.md`. O caso 10 não usa IA e está descrito em [testes_intermediario.md](testes/testes_intermediario.md), junto com os critérios e os resultados.
 
 ## Autor
 

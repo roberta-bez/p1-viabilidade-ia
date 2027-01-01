@@ -127,6 +127,13 @@ Essas características reforçam a necessidade de revisão humana e de critério
 - **Limitação remanescente:** o modelo ainda inferiu categorias a partir de palavras-chave isoladas e variou a nomenclatura de assuntos. Instruções mais rígidas e exemplos negativos serão necessários nos próximos níveis.
 - **Modelo e data dos testes:** Google Gemini (via API), dezembro/2026. Todas as mensagens foram fictícias.
 
+### Prompts v2 e v3 (Nível Intermediário)
+
+Cada versão mudou um aspecto.
+
+- **[v2](prompts/prompt_classificacao_v2.md):** acrescentou a definição de cada assunto. Corrigiu os casos 02 e 07, mas piorou o caso 08.
+- **[v3](prompts/prompt_classificacao_v3.md):** acrescentou orientação sobre incerteza, com um exemplo. Marcou "indefinido" nos casos 06 e 08. Ainda errou a prioridade (casos 06 e 09) e citou um documento não mencionado (caso 08). O exemplo é parecido com o caso 06, o que pode ter favorecido o resultado.
+
 ---
 
 ## 6. Critérios e casos de teste
@@ -158,6 +165,18 @@ Essas características reforçam a necessidade de revisão humana e de critério
 | 02 | Classificou o primeiro tema como “matrícula” em vez de “calendário acadêmico” | Critério de nomenclatura ainda maleável | Vale reforçar a lista fechada de categorias e, se necessário, exemplos de mapeamento |
 | 06 | Assumiu “revisão de notas” e manteve “acesso ao ambiente virtual” mesmo com a afirmação de que o acesso funciona | Inferência a partir de palavras-chave isoladas + falta de instrução explícita para não inferir quando o termo for genérico | Necessidade de instruções mais restritivas e de exemplos negativos no próximo ciclo de prompt |
 
+### Comparação das versões (Nível Intermediário)
+
+| Versão | Corretos | Parciais | Incorretos |
+|---|---|---|---|
+| v1 | 5 | 4 | 0 |
+| v2 | 6 | 2 | 1 |
+| v3 | 6 | 3 | 0 |
+
+Modelo gemini-3.5-flash-lite, 31/12/2026, uma rodada com 9 casos fictícios. Detalhes em [testes_intermediario.md](testes/testes_intermediario.md).
+
+A v3 foi a melhor: tantos acertos quanto a v2 e nenhum resultado incorreto. Assuntos indefinidos ou múltiplos e pedidos de decisão continuam exigindo revisão humana. O encaminhamento por setor usa uma tabela, sem IA.
+
 ---
 
 ## 7. Riscos e mitigações (visão inicial do Nível Básico)
@@ -177,6 +196,7 @@ Essas características reforçam a necessidade de revisão humana e de critério
 | Nível | Tag | O que foi produzido |
 |-------|-----|---------------------|
 | **Básico** | `p1-basico` | Decomposição do problema em seis atividades; análise aprofundada de três funcionalidades (classificação, encaminhamento e decisão de impacto); prompt protótipo v1; sete casos de teste fictícios com registro de resultados e investigação de falhas; recomendações provisórias. |
+| **Intermediário** | `p1-intermediario` | Prompts v2 e v3, critérios, 9 casos com IA e 1 sem IA, comparação das versões. |
 
 ---
 
