@@ -169,7 +169,7 @@ O documento [MEMORANDO_TECNICO.md](MEMORANDO_TECNICO.md) apresenta a análise da
 
 # Vídeo de apresentação
 
-[Avaliação de uma Proposta de Uso de IA para uma Instituição de Ensino, TrendsIA P1 - Roberta Bezerra]()
+[Avaliação de uma Proposta de Uso de IA para uma Instituição de Ensino, TrendsIA P1 - Roberta Bezerra](https://youtu.be/VpDpfHHWxVo)
 
 # Identificação do autor
 
