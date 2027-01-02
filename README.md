@@ -42,11 +42,18 @@ O projeto é incremental e está dividido em três níveis:
 p1-viabilidade-ia/
 ├── README.md
 ├── MEMORANDO_TECNICO.md
+├── LICENSE
 ├── prompts/
-│   └── prompt_classificacao_v1.md
+│   ├── prompt_classificacao_v1.md
+│   ├── prompt_classificacao_v2.md
+│   └── prompt_classificacao_v3.md
 ├── testes/
-│   └── testes_classificacao.md
+│   ├── testes_classificacao.md
+│   ├── testes_intermediario.md
+│   ├── casos_intermediario.json
+│   └── respostas_intermediario.md
 ├── rodar_prompt.py
+├── rodar_testes.py
 ├── requirements.txt
 ├── .env.example
 └── .gitignore
@@ -151,10 +158,19 @@ python rodar_testes.py
 
 O script roda os 9 casos fictícios de `testes/casos_intermediario.json` nas três versões do prompt (v1, v2 e v3) e salva as respostas em `testes/respostas_<data>_<hora>.md`. O caso 10 não usa IA e está descrito em [testes_intermediario.md](testes/testes_intermediario.md), junto com os critérios e os resultados.
 
-## Autor
+### Arquivos dos testes
 
-**Roberta Bezerra**
+- `testes/casos_intermediario.json`: contém as 9 mensagens fictícias e o resultado esperado de cada uma. O script lê esse arquivo para testar as três versões do prompt com as mesmas mensagens.
+- `testes/respostas_<data>_<hora>.md`: gerado pelo script, guarda as respostas do modelo para cada caso e versão. Foi usado para avaliar e comparar os prompts e serve como evidência dos resultados.
 
----
+# Memorando técnico
 
-Projeto desenvolvido como análise técnica de viabilidade, engenharia de prompts e governança aplicada à Inteligência Artificial.
+O documento [MEMORANDO_TECNICO.md](MEMORANDO_TECNICO.md) apresenta a análise das funcionalidades, os prompts protótipos, os critérios e resultados dos testes, os riscos e as recomendações sobre o uso de IA.
+
+# Vídeo de apresentação
+
+[Avaliação de uma Proposta de Uso de IA para uma Instituição de Ensino, TrendsIA P1 - Roberta Bezerra]()
+
+# Identificação do autor
+
+Projeto desenvolvido para o programa de capacitação **Trends IA**, por _Roberta Bezerra_.
