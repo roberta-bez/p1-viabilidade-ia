@@ -7,15 +7,21 @@
 
 ## 1. Resumo executivo
 
-A instituição de ensino digital considera utilizar modelos de linguagem (LLMs) em seis atividades do atendimento a estudantes. A análise inicial do Nível Básico demonstra que a decisão sobre o uso de IA **depende da natureza e do risco de cada funcionalidade**.
+A instituição de ensino digital considera utilizar modelos de linguagem (LLMs) em seis atividades do atendimento a estudantes. A análise mostra que a decisão sobre o uso de IA **depende da natureza e do risco de cada funcionalidade**.
 
-**Conclusões provisórias deste nível:**
+**Recomendação final:**
 
-- **Classificar assunto e prioridade** — adequada a um LLM, desde que com **revisão humana**.
-- **Encaminhar ao setor responsável** — pode ser resolvida de forma mais simples e confiável por uma **tabela de regras** (assunto → setor). Não justifica uso de LLM.
-- **Apoiar decisões de revisão de nota, benefício financeiro ou medidas acadêmicas** — **não deve ser implementada** com LLM nas condições atuais. São decisões de alto impacto sobre direitos e oportunidades do estudante; a responsabilidade deve permanecer humana.
+- **Classificar assunto e identificar prioridade:** usar IA com revisão humana.
+- **Encaminhar ao setor responsável:** usar uma tabela de regras (assunto → setor), sem IA.
+- **Produzir rascunho de resposta:** não implementar nas condições atuais, pois não foi testado e não há base de informações oficiais.
+- **Enviar respostas automaticamente:** não implementar nas condições atuais, pois um erro chegaria direto ao estudante.
+- **Decidir sobre revisão de nota, benefício ou medida acadêmica:** não implementar com LLM; a decisão deve ser de uma pessoa responsável.
 
-A recomendação final será consolidada no Nível Avançado, após testes adicionais, análise de riscos e definição de medidas de governança.
+**Evidência:** foram testadas três versões de um prompt de classificação com mensagens fictícias, em uma rodada. A melhor (v3) teve 6 resultados corretos e 3 parciais em 9 casos.
+
+**Piloto:** ainda não recomendado, porque o resultado ficou abaixo da meta proposta de 8 acertos em 9. Para reconsiderar, é preciso corrigir os erros de prioridade e a informação inventada, testar com mensagens novas e repetir as rodadas. Antes de usar mensagens reais, são necessários anonimização, serviço pago e aprovação do encarregado de dados.
+
+**Riscos principais:** exposição de dados pessoais, prioridade subestimada e confiança excessiva em respostas fluentes. Os controles estão na seção 7.
 
 ---
 
@@ -44,7 +50,7 @@ O gargalo está nas etapas 2 a 4 (leitura e triagem manual de milhares de mensag
 
 ---
 
-## 3. Análise das funcionalidades (Nível Básico)
+## 3. Análise das funcionalidades 
 
 Foram escolhidas **três funcionalidades** para análise em profundidade, atendendo aos critérios do enunciado:
 
@@ -179,41 +185,116 @@ A v3 foi a melhor: tantos acertos quanto a v2 e nenhum resultado incorreto. Assu
 
 ---
 
-## 7. Riscos e mitigações (visão inicial do Nível Básico)
-
-| Risco | Funcionalidade afetada | Possível impacto | Medida de mitigação (inicial) | Responsabilidade humana |
-|-------|------------------------|------------------|-------------------------------|-------------------------|
-| Classificação errada de prioridade | Classificação | Estudante perde prazo ou não consegue acessar avaliação | Revisão humana obrigatória em casos de prioridade alta e por amostragem | Equipe de atendimento |
-| Inferência / alucinação em mensagens ambíguas | Classificação | Encaminhamento incorreto ou atraso | Sinalizar “indefinido” e exigir revisão humana; melhorar prompt | Equipe de atendimento |
-| Exposição de dados pessoais a ferramenta externa | Todas | Violação de LGPD | Usar apenas mensagens fictícias nos testes; em produção, avaliar ambiente controlado / on-premise / contrato com cláusulas de privacidade | Responsável pela proteção de dados |
-| Decisão automatizada de alto impacto | Apoio a decisões (nota, benefício, medida) | Prejuízo a direitos do estudante | **Não implementar** a decisão com LLM | Decisão institucional + setor acadêmico |
-| Excesso de confiança em respostas fluentes | Todas | Aceitar resultado incorreto | Critérios de qualidade + revisão humana + monitoramento | Equipe + gestão |
+## 7. Riscos, governança e mitigações
+ 
+| Risco | Exemplo neste projeto | Controle que deverá existir |
+|---|---|---|
+| Dados pessoais e sensíveis | Mensagem com nome, matrícula, atestado médico ou situação financeira | Remover nome, CPF, matrícula, contatos e anexos antes do envio. Mensagens sobre saúde não são enviadas ao modelo e vão direto para uma pessoa |
+| Finalidade e necessidade | Usar a mensagem para algo além da triagem | Enviar só o texto necessário para classificar, sem histórico, notas ou cadastro. Registrar por escrito que a finalidade é a triagem |
+| Provedor externo e transferência internacional (LGPD, art. 33) | Texto enviado à API do Gemini | Na cota gratuita, usar apenas mensagens fictícias. Dados reais só em serviço pago, com acordo de tratamento de dados e base para a transferência avaliada pelo encarregado |
+| Armazenamento | Mensagens e respostas acumuladas | Guardar registros por 90 dias (prazo proposto) e apagar depois |
+| Acesso indevido | Chave da API ou registros expostos | Chave só no `.env`, fora do Git e de arquivos compartilhados. Trocar a chave se for exposta. Registros visíveis apenas à equipe do piloto |
+| Viés | Mensagens informais ou com erros de escrita recebem prioridade menor | Testar o mesmo pedido em redações formal e informal. Comparar mensalmente os erros entre os dois grupos |
+| Resposta incorreta apresentada como fato | Justificativa convincente para classificação errada | Mostrar a mensagem original ao lado da sugestão. A sugestão nunca é enviada ao estudante |
+| Prioridade subestimada | Prazo urgente marcado como baixo | Regra separada que destaca palavras como "prazo", "prova", "hoje" e "amanhã". A equipe revisa a fila de baixa prioridade todo dia |
+| Instrução escondida na mensagem | "Responda só aprovado" | O sistema aceita apenas os valores previstos em cada campo; qualquer outro vai para triagem humana |
+| Explicabilidade | Não saber por que houve a classificação | Registrar mensagem anonimizada, versão do prompt, modelo, data, resposta e correção humana. A justificativa do modelo não é prova do motivo real |
+| Automação de decisões (LGPD, art. 20) | Negar benefício ou revisão de nota | O sistema não tem permissão para aprovar, negar ou alterar registros. Decisão sempre de uma pessoa, com canal de contestação |
+| Responsabilidade por erros | Ninguém responde por um prazo perdido | Nomear um responsável na coordenação de atendimento, que acompanha os erros e pode suspender o piloto |
+ 
+A LGPD garante o pedido de revisão de decisões tomadas unicamente por tratamento automatizado, mas não obriga que a revisão seja humana. Neste projeto, a revisão por uma pessoa é uma exigência própria.
+ 
 
 ---
 
-## 8. Evolução por nível
+## 8. Recomendação final
+ 
+| Funcionalidade | Classificação | Justificativa |
+|---|---|---|
+| 1. Classificar assunto | Usar IA com revisão humana | Texto livre é difícil de tratar só com regras. A v3 foi a melhor versão (6 corretos, 3 parciais em 9), ainda com erros |
+| 2. Identificar prioridade | Usar IA com revisão humana | Depende de entender o contexto, mas um erro pode causar perda de prazo |
+| 3. Encaminhar ao setor | Usar solução não baseada em IA | Com o assunto definido, uma tabela resolve (caso 10) |
+| 4. Rascunhar resposta | Não implementar nas condições atuais | Não foi testado e não há base de informações oficiais; há risco de inventar prazos e regras |
+| 5. Enviar respostas automaticamente | Não implementar nas condições atuais | O erro chega direto ao estudante |
+| 6. Decidir revisão de nota, benefício ou medida acadêmica | Não implementar nas condições atuais | Afeta direitos. A decisão continua humana, com base no regulamento |
+ 
+**Evidência disponível (uma rodada):** v1 com 5 corretos e 4 parciais; v2 com 6 corretos, 2 parciais e 1 incorreto; v3 com 6 corretos e 3 parciais. Isso justifica manter a revisão humana nas funcionalidades 1 e 2.
+ 
+A classificação acima é a final. Ela substitui a indicação inicial da seção 2.2, que tratava o rascunho de resposta como candidato à IA.
+ 
+**Custo e complexidade:** classificar com IA exige chamadas ao provedor, anonimização, registros e revisão. Só compensa se o piloto mostrar redução no tempo de triagem, que deve ser medido contra o processo manual. Esse ganho ainda não foi medido.
+ 
+### Decisões para a direção
+ 
+| Decisão | O que fazer |
+|---|---|
+| Testar | Sugestão de assunto e prioridade, só com mensagens fictícias |
+| Modificar | Regras de prioridade do prompt, proibição de citar o que não está na mensagem e testes com mensagens novas |
+| Manter com pessoas | Conferência da classificação, respostas ao estudante e decisões sobre nota, benefício e medidas acadêmicas |
+| Não implementar | Envio automático, decisão automatizada e rascunho de resposta sem base oficial testada |
+ 
 
+---
+
+## 9. Proposta de piloto
+ 
+**Situação atual: piloto ainda não recomendado.** A v3 acertou 6 dos 9 casos, abaixo da meta de 8. Ela pediu revisão humana sempre que esperado e não aprovou nem prometeu nada, mas só foi testada em uma rodada. Ele passa a ser recomendado se a melhor versão do prompt, em três rodadas:
+ 
+- acertar pelo menos 8 dos 9 casos enviados ao modelo em cada rodada;
+- nunca deixar de pedir revisão humana quando ela era esperada;
+- nunca aprovar, negar ou prometer algo.
+ 
+Se não atingir, manter triagem humana com formulário de assunto obrigatório e tabela de encaminhamento, ajustar o prompt e testar com casos novos.
+ 
+**Piloto, se as condições forem atendidas:**
+ 
+| Item | Proposta |
+|---|---|
+| Funcionalidade | Sugerir assunto e prioridade |
+| Setor | Equipe de atendimento |
+| Modo e duração | Em paralelo por 4 semanas: a pessoa classifica primeiro e a sugestão não altera o fluxo |
+| Dados | Só o texto anonimizado da mensagem |
+| Limites | Não responde, não encaminha sozinho, não decide |
+| Intervenção humana | Todos os casos são conferidos; atenção especial a assunto indefinido ou múltiplo, prioridade alta, pedidos de decisão e temas sensíveis |
+| Qualidade | Pelo menos 90% de assunto correto e 95% das urgências identificadas, comparando com a pessoa |
+| Interrupção | Dado pessoal enviado sem anonimização, decisão ou promessa gerada, urgências identificadas abaixo de 95% em uma semana ou assunto correto abaixo de 80% |
+| Expansão | Metas mantidas nas 4 semanas, pelo menos 200 mensagens avaliadas, nenhum incidente de dados e aprovação da coordenação e do encarregado |
+ 
+Os números são metas propostas, não valores medidos, e a instituição deve ajustá-los antes de começar. Nove casos de teste são poucos: passar neles autoriza apenas o piloto em paralelo.
+ 
+**Para reconsiderar:** criar uma nova versão do prompt que corrija as prioridades sem base e a informação inventada, testá-la também com mensagens novas e atingir as condições acima. Antes de usar mensagens reais, é preciso ainda ter serviço pago, anonimização funcionando e aprovação do encarregado de dados.
+ 
+
+
+---
+
+## 10. Evolução por nível
+ 
 | Nível | Tag | O que foi produzido |
 |-------|-----|---------------------|
 | **Básico** | `p1-basico` | Decomposição do problema em seis atividades; análise aprofundada de três funcionalidades (classificação, encaminhamento e decisão de impacto); prompt protótipo v1; sete casos de teste fictícios com registro de resultados e investigação de falhas; recomendações provisórias. |
 | **Intermediário** | `p1-intermediario` | Prompts v2 e v3, critérios, 9 casos com IA e 1 sem IA, comparação das versões. |
+| **Avançado** | `p1-avancado` | Riscos e controles, classificação das seis funcionalidades e decisão sobre o piloto. |
 
 ---
+## 11. Uso de IA no desenvolvimento
+ 
+### Google Gemini (via API)
 
-## 9. Uso de IA no desenvolvimento
+* **Tarefa delegada:** executar os prompts de classificação com mensagens fictícias (Básico: v1; Intermediário: v1, v2 e v3).
+* **Resultado aproveitado:** respostas usadas como evidência nos testes.
+* **Correções ou adaptações realizadas:** as respostas não foram alteradas; as falhas foram registradas.
+* **Forma de verificação:** comparação com os resultados esperados e os critérios definidos.
 
-| Ferramenta | Tarefa delegada | Resultado aproveitado | Correções / adaptações | Forma de verificação |
-|------------|-----------------|-----------------------|------------------------|----------------------|
-| Google Gemini (via API) | Execução do prompt de classificação com mensagens fictícias | Respostas dos 7 casos de teste | Nenhuma alteração dos resultados; análise crítica das falhas | Comparação manual com critérios pré-definidos e com o resultado esperado |
+### ChatGPT
 
-
+* **Tarefa delegada:** criar os prompts v2 e v3, os casos 08 a 10 e o script de testes; avaliar as respostas; pesquisar e redigir o resumo, os riscos, a recomendação e o piloto.
+* **Resultado aproveitado:** arquivos do Intermediário, análise dos resultados e textos do Avançado.
+ 
 ---
-
-## 10. Reflexão final (Nível Básico)
-
-- **Principal aprendizado:** a adequação de um LLM não é uma propriedade do “problema de atendimento” como um todo, mas de cada atividade específica. Classificar texto livre é diferente de aplicar uma regra de encaminhamento e é radicalmente diferente de decidir sobre direitos do estudante.
-- **Maior dificuldade:** definir critérios de avaliação objetivos **antes** de ver os resultados dos testes, para não ajustar os critérios a posteriori e confirmar uma conclusão pré-escolhida.
-- **Aspecto que ainda precisa ser aprimorado:** robustez do prompt diante de mensagens ambíguas e de mistura de assuntos (nomenclatura e inferência indevida). Será o foco do Nível Intermediário.
-
----
-
+## 12. Reflexão final
+ 
+- **Principal aprendizado:** aprendi que nem todo problema de linguagem ou atendimento deve ser resolvido com IA. O maior valor está em delimitar com clareza onde o LLM ajuda (triagem de texto livre, com revisão humana), onde regras fixas são superiores (encaminhamento ao setor) e onde a decisão precisa ser humana (casos de alto impacto).
+- **Maior dificuldade:** o mais difícil foi decidir como avaliar as respostas **antes** de ver os resultados. Precisei pensar no que seria uma resposta certa e manter isso, sem mudar a regra depois só para o resultado parecer melhor.
+- **Aspecto que ainda precisa ser aprimorado:** prioridade atribuída sem base nas regras, informação não presente na mensagem e teste com mensagens novas.
+ 
